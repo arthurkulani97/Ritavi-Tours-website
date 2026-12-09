@@ -11,6 +11,17 @@
     --content-width: 1240px;
 }
 
+:root[data-theme="light"] {
+    color-scheme: light;
+    --page: #f5f7f8;
+    --panel: #ffffff;
+    --panel-soft: #eef2f4;
+    --line: rgba(27, 39, 49, .14);
+    --text: #17212a;
+    --muted: #596773;
+    --orange: #c96b13;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -27,6 +38,7 @@ body {
     color: var(--text);
     font-family: "DM Sans", sans-serif;
     line-height: 1.6;
+    transition: background-color .25s ease, color .25s ease;
 }
 
 body,
@@ -163,6 +175,26 @@ img {
     align-items: center;
     gap: 14px;
 }
+
+.theme-toggle {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel-soft);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.theme-toggle:hover { border-color: var(--orange); }
+.theme-toggle i { color: var(--orange); }
 
 .language-picker {
     display: inline-flex;
@@ -1077,6 +1109,15 @@ img {
         gap: 10px;
     }
 
+    .theme-toggle {
+        width: 36px;
+        padding-inline: 0;
+    }
+
+    .theme-toggle-label {
+        display: none;
+    }
+
     .call-button {
         min-height: 36px;
         padding-inline: 12px;
@@ -1275,3 +1316,49 @@ img {
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Light theme surfaces and text that were intentionally fixed for the dark palette. */
+:root[data-theme="light"] .site-header { background: rgba(255, 255, 255, .9); border-color: var(--line); }
+:root[data-theme="light"] .brand-copy small,
+:root[data-theme="light"] .language-picker,
+:root[data-theme="light"] .primary-navigation a { color: #44515c; }
+:root[data-theme="light"] .primary-navigation a:hover,
+:root[data-theme="light"] .primary-navigation a:focus-visible { color: #111820; }
+:root[data-theme="light"] .menu-toggle,
+:root[data-theme="light"] .menu-close { background: #fff; color: var(--text); }
+:root[data-theme="light"] .primary-navigation { background: rgba(255,255,255,.98); box-shadow: inset 1px 0 rgba(20,30,40,.05); }
+:root[data-theme="light"] .eyebrow { color: #586570; }
+:root[data-theme="light"] .hero-intro { color: var(--muted); }
+:root[data-theme="light"] .destination-card { background: #fff; border-color: var(--line); box-shadow: 0 12px 30px rgba(30,45,55,.08); }
+:root[data-theme="light"] .destination-card:hover { box-shadow: 0 18px 38px rgba(30,45,55,.14); }
+:root[data-theme="light"] .card-details p,
+:root[data-theme="light"] .promise-list p,
+:root[data-theme="light"] .tour-group-heading p { color: var(--muted); }
+:root[data-theme="light"] .card-details a { color: #a84c09; }
+:root[data-theme="light"] .card-details a:hover { color: #7f3908; }
+:root[data-theme="light"] .tour-group { background: linear-gradient(130deg, #fff, #f1f4f5); }
+:root[data-theme="light"] .tour-item { background: rgba(255,255,255,.75); border-color: var(--line); }
+:root[data-theme="light"] .tour-item h4 { color: #25313a; }
+:root[data-theme="light"] .tour-item span { color: #687681; }
+:root[data-theme="light"] .rates-note { color: #66737e; }
+:root[data-theme="light"] .site-footer { background: #e9eef0; }
+:root[data-theme="light"] .footer-brand > p,
+:root[data-theme="light"] .footer-phone,
+:root[data-theme="light"] .footer-email,
+:root[data-theme="light"] .footer-column h3,
+:root[data-theme="light"] .footer-column a,
+:root[data-theme="light"] .footer-column p,
+:root[data-theme="light"] .image-credits summary,
+:root[data-theme="light"] .image-credits li,
+:root[data-theme="light"] .image-credits a,
+:root[data-theme="light"] .footer-bottom,
+:root[data-theme="light"] .footer-bottom a { color: #53616c; }
+:root[data-theme="light"] .quote-section { background: var(--page); color: var(--text); }
+:root[data-theme="light"] .quote-heading p { color: var(--muted); }
+:root[data-theme="light"] .quote-form { background: #fff; border: 1px solid var(--line); }
+:root[data-theme="light"] .quote-form h2,
+:root[data-theme="light"] .quote-form h3 { color: var(--text); }
+:root[data-theme="light"] .quote-fields label { color: #66737e; }
+:root[data-theme="light"] .quote-fields input,
+:root[data-theme="light"] .quote-fields textarea { color: #23344c; }
+:root[data-theme="light"] .quote-status { color: #315071; }
