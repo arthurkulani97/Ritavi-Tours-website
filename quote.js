@@ -17,5 +17,5 @@ quoteForm.addEventListener("submit", (event) => {
     ].join("\n");
 
     quoteStatus.textContent = "Opening your email app with the quote request…";
-    window.location.href = `mailto:askmotleystoursandtravels@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    window.location.href = `mailto:ritavitours@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 });
