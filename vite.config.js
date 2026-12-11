@@ -6,6 +6,7 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 index: resolve(__dirname, "index.html"),
+                about: resolve(__dirname, "about.html"),
                 quote: resolve(__dirname, "quote.html"),
                 johannesburgSoweto: resolve(__dirname, "johannesburg-soweto-tours.html"),
                 pilanesbergSafaris: resolve(__dirname, "pilanesberg-safaris.html"),

@@ -1,12 +1,38 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const { createHash } = require("node:crypto");
 const nodemailer = require("nodemailer");
 
 const root = path.resolve(__dirname);
 const firstPort = Number(process.env.PORT) || 5173;
 const quoteRecipient = "ritavitours@outlook.com";
+const quoteSuccessMessage = "Thank you for choosing Ritavi Tours and Travel! Your quotation request has been submitted successfully. Our team will contact you shortly.";
 const maxQuoteBodyBytes = 16 * 1024;
+const quoteRateWindowMs = 15 * 60 * 1000;
+const maxQuoteRequestsPerWindow = 5;
+const quoteRequestTtlMs = 30 * 60 * 1000;
+const maxCachedQuoteRequests = 2000;
+const maxRateLimitAddresses = 10000;
+const allowedDestinations = new Set([
+    "Johannesburg & Soweto",
+    "Pilanesberg",
+    "Cape Town",
+    "Kruger National Park",
+    "Victoria Falls",
+    "Other"
+]);
+const allowedTourPackages = new Set([
+    "Johannesburg & Soweto Tour",
+    "Pilanesberg Safari",
+    "Private Tour",
+    "Cape Town Tour",
+    "Kruger National Park Safari",
+    "Victoria Falls Tour",
+    "Other / Custom Package"
+]);
+const quoteRequests = new Map();
+const quoteRequestTimestamps = new Map();
 const contentTypes = {
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
@@ -26,6 +52,35 @@ function sendJson(response, statusCode, data) {
     response.end(JSON.stringify(data));
 }
 
+function cleanupQuoteRequests(now) {
+    for (const [key, requestState] of quoteRequests) {
+        if (requestState.expiresAt <= now) quoteRequests.delete(key);
+    }
+
+    for (const [address, timestamps] of quoteRequestTimestamps) {
+        const recentTimestamps = timestamps.filter((timestamp) => now - timestamp < quoteRateWindowMs);
+        if (recentTimestamps.length) {
+            quoteRequestTimestamps.set(address, recentTimestamps);
+        } else {
+            quoteRequestTimestamps.delete(address);
+        }
+    }
+
+    while (quoteRequestTimestamps.size >= maxRateLimitAddresses) {
+        const oldestAddress = quoteRequestTimestamps.keys().next().value;
+        if (!oldestAddress) break;
+        quoteRequestTimestamps.delete(oldestAddress);
+    }
+}
+
+function isQuoteRateLimited(address, now) {
+    const timestamps = quoteRequestTimestamps.get(address) || [];
+    if (timestamps.length >= maxQuoteRequestsPerWindow) return true;
+    timestamps.push(now);
+    quoteRequestTimestamps.set(address, timestamps);
+    return false;
+}
+
 async function handleQuoteRequest(request, response) {
     if (request.method !== "POST") {
         response.setHeader("Allow", "POST");
@@ -36,6 +91,12 @@ async function handleQuoteRequest(request, response) {
     const contentType = request.headers["content-type"] || "";
     if (!contentType.toLowerCase().startsWith("application/json")) {
         sendJson(response, 415, { error: "The quote request must be sent as JSON." });
+        return;
+    }
+
+    const idempotencyKey = request.headers["idempotency-key"];
+    if (typeof idempotencyKey !== "string" || !/^[a-zA-Z0-9-]{16,100}$/.test(idempotencyKey)) {
+        sendJson(response, 400, { error: "Please submit the request again." });
         return;
     }
 
@@ -58,6 +119,7 @@ async function handleQuoteRequest(request, response) {
         });
     } catch (error) {
         console.error("Could not read quote request:", error);
+        if (!response.headersSent) sendJson(response, 400, { error: "Could not read the quote request." });
         return;
     }
 
@@ -82,29 +144,77 @@ async function handleQuoteRequest(request, response) {
     const name = typeof payload.name === "string" ? payload.name.trim() : "";
     const email = typeof payload.email === "string" ? payload.email.trim() : "";
     const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
-    const tour = typeof payload.tour === "string" ? payload.tour.trim() : "";
-    const message = typeof payload.message === "string" ? payload.message.trim() : "";
+    const destination = typeof payload.destination === "string" ? payload.destination.trim() : "";
+    const tourPackage = typeof payload.tourPackage === "string" ? payload.tourPackage.trim() : "";
+    const travelDate = typeof payload.travelDate === "string" ? payload.travelDate.trim() : "";
+    const travellers = typeof payload.travellers === "string" ? payload.travellers.trim() : "";
+    const requirements = typeof payload.requirements === "string"
+        ? payload.requirements.trim().replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+        : "";
+    const honeypot = typeof payload.website === "string" ? payload.website.trim() : "";
+    const phoneDigits = phone.match(/\d/g) || [];
+    const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(travelDate)
+        ? new Date(`${travelDate}T00:00:00.000Z`)
+        : null;
 
     if (
+        honeypot ||
         !name ||
-        !email ||
-        !message ||
+        name.length < 2 ||
         name.length > 100 ||
+        !email ||
         email.length > 254 ||
-        phone.length > 40 ||
-        tour.length > 150 ||
-        message.length > 5000 ||
-        /[\r\n]/.test(name) ||
         /[\r\n]/.test(email) ||
-        /[\r\n]/.test(tour) ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email) ||
+        phone.length > 30 ||
+        !/^\+?[0-9().\-\s]+$/.test(phone) ||
+        phoneDigits.length < 7 ||
+        phoneDigits.length > 15 ||
+        !allowedDestinations.has(destination) ||
+        !allowedTourPackages.has(tourPackage) ||
+        !requestedDate ||
+        Number.isNaN(requestedDate.getTime()) ||
+        requestedDate.toISOString().slice(0, 10) !== travelDate ||
+        !/^[1-9]\d{0,2}$/.test(travellers) ||
+        Number(travellers) > 100 ||
+        requirements.length > 3000
     ) {
-        sendJson(response, 400, { error: "Please check the required fields and try again." });
+        sendJson(response, 400, { error: "Please check all required quote details and try again." });
         return;
     }
 
-    const smtpHost = process.env.SMTP_HOST && process.env.SMTP_HOST.trim();
-    const smtpUser = process.env.SMTP_USER && process.env.SMTP_USER.trim();
+    const now = Date.now();
+    cleanupQuoteRequests(now);
+    const existingRequest = quoteRequests.get(idempotencyKey);
+    const fingerprint = createHash("sha256").update(JSON.stringify({
+        name,
+        email,
+        phone,
+        destination,
+        tourPackage,
+        travelDate,
+        travellers,
+        requirements
+    })).digest("hex");
+
+    if (existingRequest) {
+        if (existingRequest.fingerprint !== fingerprint) {
+            sendJson(response, 409, { error: "This request key has already been used for different quote details." });
+            return;
+        }
+        existingRequest.expiresAt = now + quoteRequestTtlMs;
+        if (existingRequest.status === "sent") {
+            sendJson(response, 200, { message: quoteSuccessMessage });
+            return;
+        }
+        if (existingRequest.status === "pending") {
+            sendJson(response, 409, { error: "This quote request is already being processed." });
+            return;
+        }
+    }
+
+    const smtpHost = (process.env.SMTP_HOST || "smtp-mail.outlook.com").trim();
+    const smtpUser = (process.env.SMTP_USER || quoteRecipient).trim();
     const smtpPass = process.env.SMTP_PASS;
     const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587;
     const secureSetting = process.env.SMTP_SECURE && process.env.SMTP_SECURE.toLowerCase();
@@ -120,40 +230,101 @@ async function handleQuoteRequest(request, response) {
         (secureSetting && secureSetting !== "true" && secureSetting !== "false")
     ) {
         console.error("Quote email delivery is not configured. Set valid SMTP settings in the server environment.");
-        sendJson(response, 503, { error: "Quote requests are temporarily unavailable. Please email us directly." });
+        sendJson(response, 503, { error: "Quote requests are temporarily unavailable. Please try again later." });
         return;
+    }
+
+    if (!existingRequest && quoteRequests.size >= maxCachedQuoteRequests) {
+        sendJson(response, 503, { error: "Quote requests are temporarily unavailable. Please try again later." });
+        return;
+    }
+
+    const clientAddress = request.socket.remoteAddress || "unknown";
+    if (isQuoteRateLimited(clientAddress, now)) {
+        sendJson(response, 429, { error: "Too many quote requests. Please try again later." });
+        return;
+    }
+
+    if (existingRequest) {
+        existingRequest.status = "pending";
+    } else {
+        quoteRequests.set(idempotencyKey, {
+            status: "pending",
+            expiresAt: now + quoteRequestTtlMs,
+            adminEmailSent: false,
+            fingerprint
+        });
     }
 
     const transporter = nodemailer.createTransport({
         host: smtpHost,
         port: smtpPort,
         secure,
+        requireTLS: smtpPort === 587 && !secure,
         auth: { user: smtpUser, pass: smtpPass },
         connectionTimeout: 10000,
         greetingTimeout: 10000,
         socketTimeout: 20000
     });
 
+    const requestState = quoteRequests.get(idempotencyKey);
     try {
+        if (!requestState.adminEmailSent) {
+            await transporter.sendMail({
+                from: process.env.SMTP_FROM || smtpUser,
+                to: quoteRecipient,
+                replyTo: email,
+                subject: "New Request a Quote – Ritavi Tours and Travel",
+                text: [
+                    "New quotation request",
+                    "",
+                    `Full name: ${name}`,
+                    `Customer email: ${email}`,
+                    `Contact number: ${phone}`,
+                    `Destination: ${destination}`,
+                    `Tour package: ${tourPackage}`,
+                    `Preferred travel date: ${travelDate}`,
+                    `Number of travellers: ${travellers}`,
+                    "",
+                    "Additional requirements:",
+                    requirements || "None provided"
+                ].join("\n")
+            });
+            requestState.adminEmailSent = true;
+        }
+
         await transporter.sendMail({
             from: process.env.SMTP_FROM || smtpUser,
-            to: quoteRecipient,
-            replyTo: email,
-            subject: "New quote request from the Ritavi Tours website",
+            to: email,
+            replyTo: quoteRecipient,
+            subject: "We received your quotation request – Ritavi Tours and Travel",
             text: [
-                `Name: ${name}`,
-                `Email: ${email}`,
-                `Phone: ${phone || "Not provided"}`,
-                `Tour: ${tour || "Not specified"}`,
+                `Dear ${name},`,
                 "",
-                "Message:",
-                message
+                "Thank you for choosing Ritavi Tours and Travel! We have received your quotation request.",
+                "Our team will review your details and contact you shortly.",
+                "",
+                `Destination: ${destination}`,
+                `Tour package: ${tourPackage}`,
+                `Preferred travel date: ${travelDate}`,
+                `Number of travellers: ${travellers}`,
+                "",
+                "Kind regards,",
+                "Ritavi Tours and Travel"
             ].join("\n")
         });
-        sendJson(response, 200, { message: "Your quote request has been sent." });
+        requestState.status = "sent";
+        requestState.expiresAt = Date.now() + quoteRequestTtlMs;
+        sendJson(response, 200, { message: quoteSuccessMessage });
     } catch (error) {
         console.error("Quote request email delivery failed:", error);
-        sendJson(response, 502, { error: "We couldn't send your request. Please email us directly." });
+        requestState.status = "retryable";
+        requestState.expiresAt = Date.now() + quoteRequestTtlMs;
+        sendJson(response, 502, {
+            error: requestState.adminEmailSent
+                ? "Your request reached our team, but we couldn't send the confirmation email. Please try again."
+                : "We couldn't send your request. Please try again later."
+        });
     }
 }
 

@@ -61,6 +61,9 @@ if (destinationCarousel) {
     const status = destinationCarousel.querySelector(".destination-carousel-status");
     let activeIndex = 0;
     let scrollFrame = 0;
+    let autoAdvanceTimer = 0;
+    let pauseForPointer = false;
+    let pauseForFocus = false;
 
     const updateControls = () => {
         const trackLeft = track.getBoundingClientRect().left;
@@ -76,17 +79,31 @@ if (destinationCarousel) {
     };
 
     const showCard = (index) => {
-        const card = cards[Math.max(0, Math.min(index, cards.length - 1))];
+        const card = cards[(index + cards.length) % cards.length];
         const trackLeft = track.getBoundingClientRect().left;
         const cardLeft = card.getBoundingClientRect().left;
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
         track.scrollTo({ left: track.scrollLeft + cardLeft - trackLeft - 3, behavior });
     };
 
-    previousButton.addEventListener("click", () => showCard(activeIndex - 1));
-    nextButton.addEventListener("click", () => showCard(activeIndex + 1));
-    dots.forEach((dot, index) => dot.addEventListener("click", () => showCard(index)));
+    const scheduleAutoAdvance = () => {
+        window.clearTimeout(autoAdvanceTimer);
+        if (
+            !window.matchMedia("(max-width: 520px)").matches ||
+            document.hidden || pauseForPointer || pauseForFocus
+        ) return;
+
+        autoAdvanceTimer = window.setTimeout(() => {
+            updateControls();
+            showCard(activeIndex + 1);
+        }, 30000);
+    };
+
+    previousButton.addEventListener("click", () => { showCard(activeIndex - 1); scheduleAutoAdvance(); });
+    nextButton.addEventListener("click", () => { showCard(activeIndex + 1); scheduleAutoAdvance(); });
+    dots.forEach((dot, index) => dot.addEventListener("click", () => { showCard(index); scheduleAutoAdvance(); }));
     track.addEventListener("scroll", () => {
+        scheduleAutoAdvance();
         if (scrollFrame) cancelAnimationFrame(scrollFrame);
         scrollFrame = requestAnimationFrame(() => {
             updateControls();
@@ -97,7 +114,20 @@ if (destinationCarousel) {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
             showCard(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+            scheduleAutoAdvance();
         }
     });
+    track.addEventListener("pointerenter", () => { pauseForPointer = true; scheduleAutoAdvance(); });
+    track.addEventListener("pointerleave", () => { pauseForPointer = false; scheduleAutoAdvance(); });
+    track.addEventListener("focusin", () => { pauseForFocus = true; scheduleAutoAdvance(); });
+    track.addEventListener("focusout", (event) => {
+        if (!track.contains(event.relatedTarget)) {
+            pauseForFocus = false;
+            scheduleAutoAdvance();
+        }
+    });
+    document.addEventListener("visibilitychange", scheduleAutoAdvance);
+    window.addEventListener("resize", scheduleAutoAdvance);
     updateControls();
+    scheduleAutoAdvance();
 }
