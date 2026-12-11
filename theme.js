@@ -13,11 +13,11 @@
         root.dataset.theme = theme;
         const isDark = theme === "dark";
         document.querySelectorAll(".theme-toggle").forEach((button) => {
-            const label = isDark ? "Dark" : "Light";
-            const nextLabel = isDark ? "light" : "dark";
+            const label = isDark ? "Light" : "Dark";
+            const nextLabel = label.toLowerCase();
             button.setAttribute("aria-label", `Switch to ${nextLabel} mode`);
             button.setAttribute("title", `Switch to ${nextLabel} mode`);
-            button.querySelector("i").className = `fa-solid ${isDark ? "fa-moon" : "fa-sun"}`;
+            button.querySelector("i").className = `fa-solid ${isDark ? "fa-sun" : "fa-moon"}`;
             button.querySelector(".theme-toggle-label").textContent = label;
         });
         const themeColor = document.querySelector('meta[name="theme-color"]');

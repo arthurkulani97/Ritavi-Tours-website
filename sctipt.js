@@ -2,14 +2,15 @@ const menuToggle = document.querySelector(".menu-toggle");
 const menuClose = document.querySelector(".menu-close");
 const navigation = document.querySelector(".primary-navigation");
 
-function setMenuOpen(isOpen) {
+function setMenuOpen(isOpen, restoreFocus = true) {
     navigation.classList.toggle("is-open", isOpen);
+    document.body.classList.toggle("menu-open", isOpen);
     menuToggle.setAttribute("aria-expanded", String(isOpen));
     menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
 
     if (isOpen) {
         navigation.querySelector("a").focus();
-    } else {
+    } else if (restoreFocus) {
         menuToggle.focus();
     }
 }
@@ -21,9 +22,24 @@ menuToggle.addEventListener("click", () => {
 menuClose.addEventListener("click", () => setMenuOpen(false));
 
 navigation.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-        if (window.matchMedia("(max-width: 760px)").matches) {
-            setMenuOpen(false);
+    link.addEventListener("click", (event) => {
+        const linkUrl = new URL(link.href, window.location.href);
+        if (linkUrl.pathname !== window.location.pathname || linkUrl.search !== window.location.search || !linkUrl.hash) return;
+
+        const target = document.getElementById(decodeURIComponent(linkUrl.hash.slice(1)));
+        if (!target) return;
+
+        event.preventDefault();
+        if (window.matchMedia("(max-width: 900px)").matches) {
+            setMenuOpen(false, false);
+        }
+
+        history.pushState(null, "", linkUrl.hash);
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        if (linkUrl.hash === "#home") {
+            window.scrollTo({ top: 0, behavior });
+        } else {
+            target.scrollIntoView({ behavior, block: "start" });
         }
     });
 });
@@ -34,16 +50,54 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-document.querySelectorAll(".favorite-button").forEach((button) => {
-    button.addEventListener("click", () => {
-        const isSaved = button.getAttribute("aria-pressed") !== "true";
-        const destinationName = button.closest(".destination-card").querySelector(".card-title h3").textContent;
-        const icon = button.querySelector("i");
+const destinationCarousel = document.querySelector("[data-destination-carousel]");
 
-        button.setAttribute("aria-pressed", String(isSaved));
-        button.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${destinationName} ${isSaved ? "from" : "to"} favourites`);
-        icon.classList.toggle("fa-solid", isSaved);
-        icon.classList.toggle("fa-regular", !isSaved);
+if (destinationCarousel) {
+    const track = destinationCarousel.querySelector(".destination-grid");
+    const cards = Array.from(track.querySelectorAll(".destination-card"));
+    const dots = Array.from(destinationCarousel.querySelectorAll(".destination-carousel-dot"));
+    const previousButton = destinationCarousel.querySelector("[data-carousel-prev]");
+    const nextButton = destinationCarousel.querySelector("[data-carousel-next]");
+    const status = destinationCarousel.querySelector(".destination-carousel-status");
+    let activeIndex = 0;
+    let scrollFrame = 0;
+
+    const updateControls = () => {
+        const trackLeft = track.getBoundingClientRect().left;
+        activeIndex = cards.reduce((closestIndex, card, index) => {
+            const closestDistance = Math.abs(cards[closestIndex].getBoundingClientRect().left - trackLeft);
+            const distance = Math.abs(card.getBoundingClientRect().left - trackLeft);
+            return distance < closestDistance ? index : closestIndex;
+        }, 0);
+        dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === activeIndex)));
+        previousButton.disabled = activeIndex === 0;
+        nextButton.disabled = activeIndex === cards.length - 1;
+        status.textContent = `${activeIndex + 1} of ${cards.length}`;
+    };
+
+    const showCard = (index) => {
+        const card = cards[Math.max(0, Math.min(index, cards.length - 1))];
+        const trackLeft = track.getBoundingClientRect().left;
+        const cardLeft = card.getBoundingClientRect().left;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        track.scrollTo({ left: track.scrollLeft + cardLeft - trackLeft - 3, behavior });
+    };
+
+    previousButton.addEventListener("click", () => showCard(activeIndex - 1));
+    nextButton.addEventListener("click", () => showCard(activeIndex + 1));
+    dots.forEach((dot, index) => dot.addEventListener("click", () => showCard(index)));
+    track.addEventListener("scroll", () => {
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
+        scrollFrame = requestAnimationFrame(() => {
+            updateControls();
+            scrollFrame = 0;
+        });
+    }, { passive: true });
+    track.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            showCard(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+        }
     });
-});
-
+    updateControls();
+}

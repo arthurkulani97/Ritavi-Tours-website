@@ -349,8 +349,8 @@ img {
 .quote-section {
     scroll-margin-top: 76px;
     padding: 52px 20px 64px;
-    background: #f0f0f0;
-    color: #111820;
+    background: var(--page);
+    color: var(--text);
 }
 
 .quote-heading {
@@ -384,7 +384,7 @@ img {
 
 .quote-heading p {
     margin: 0 auto;
-    color: #1a2028;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.8;
 }
@@ -394,14 +394,16 @@ img {
     min-height: 590px;
     margin: 0 auto;
     padding: 34px 36px 28px;
-    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
     box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
 }
 
 .quote-form h2,
 .quote-form h3 {
     margin: 0 0 20px;
-    color: #141b24;
+    color: var(--text);
     font-size: 20px;
     font-weight: 500;
     text-align: center;
@@ -415,7 +417,7 @@ img {
 
 .quote-fields label {
     display: block;
-    color: #98a1ab;
+    color: var(--muted);
     font-size: 11px;
 }
 
@@ -430,11 +432,11 @@ img {
     margin-top: 7px;
     padding: 9px 0 8px;
     border: 0;
-    border-bottom: 1px solid #c8cbd0;
+    border-bottom: 1px solid var(--line);
     border-radius: 0;
     outline: none;
     background: transparent;
-    color: #23344c;
+    color: var(--text);
     font: inherit;
     font-size: 12px;
     resize: vertical;
@@ -451,7 +453,7 @@ img {
 
 .quote-fields input::placeholder,
 .quote-fields textarea::placeholder {
-    color: #315071;
+    color: var(--muted);
     opacity: 1;
 }
 
@@ -480,7 +482,7 @@ img {
 .quote-status {
     min-height: 20px;
     margin: 14px 0 0;
-    color: #315071;
+    color: var(--muted);
     font-size: 12px;
     text-align: center;
 }
@@ -601,7 +603,7 @@ img {
 
 .card-photo {
     position: relative;
-    height: 235px;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     isolation: isolate;
     background: var(--panel-soft);
@@ -641,35 +643,6 @@ img {
     letter-spacing: .06em;
     text-transform: uppercase;
     backdrop-filter: blur(8px);
-}
-
-.favorite-button {
-    position: absolute;
-    z-index: 2;
-    top: 12px;
-    right: 12px;
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, .25);
-    border-radius: 50%;
-    background: rgba(8, 12, 16, .68);
-    color: #fff;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: color .2s ease, background .2s ease, transform .2s ease;
-}
-
-.favorite-button:hover {
-    color: #ff916b;
-    transform: scale(1.08);
-}
-
-.favorite-button[aria-pressed="true"] {
-    border-color: #fa6f59;
-    background: #fa6f59;
-    color: #fff;
 }
 
 .card-title {
@@ -1042,9 +1015,17 @@ img {
     }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     html {
         scroll-padding-top: 74px;
+    }
+
+    .site-header {
+        backdrop-filter: none;
+    }
+
+    body.menu-open {
+        overflow: hidden;
     }
 
     .header-inner {
@@ -1068,17 +1049,20 @@ img {
     .primary-navigation {
         position: fixed;
         z-index: 30;
-        inset: 0 0 0 auto;
-        width: min(330px, 84vw);
+        inset: 76px 18px auto auto;
+        width: min(260px, calc(100vw - 36px));
+        max-height: calc(100dvh - 94px);
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 8px;
-        padding: 75px 30px 30px;
-        border-left: 1px solid var(--line);
+        overflow-y: auto;
+        padding: 60px 22px 22px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
         background: rgba(10, 14, 19, .98);
-        box-shadow: inset 1px 0 rgba(255, 255, 255, .04);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, .38);
         clip-path: inset(0 0 0 100%);
         transition: clip-path .25s ease, visibility .25s ease;
         visibility: hidden;
@@ -1269,10 +1253,6 @@ img {
         padding-bottom: 54px;
     }
 
-    .card-photo {
-        height: 235px;
-    }
-
     .card-details p {
         min-height: 0;
     }
@@ -1343,6 +1323,7 @@ img {
 :root[data-theme="light"] .hero-intro { color: var(--muted); }
 :root[data-theme="light"] .destination-card { background: #fff; border-color: var(--line); box-shadow: 0 12px 30px rgba(30,45,55,.08); }
 :root[data-theme="light"] .destination-card:hover { box-shadow: 0 18px 38px rgba(30,45,55,.14); }
+:root[data-theme="light"] .card-title h3 { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
 :root[data-theme="light"] .card-details p,
 :root[data-theme="light"] .tour-group-heading p { color: var(--muted); }
 :root[data-theme="light"] .card-details a { color: #a84c09; }
@@ -1373,3 +1354,256 @@ img {
 :root[data-theme="light"] .quote-fields input,
 :root[data-theme="light"] .quote-fields textarea { color: #23344c; }
 :root[data-theme="light"] .quote-status { color: #315071; }
+
+
+/* Destination and package detail pages. */
+.pilanesberg-page main,
+.johannesburg-page main,
+.private-page main { background: #fff; }
+
+.pilanesberg-hero,
+.johannesburg-hero,
+.private-hero {
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px 90px;
+    text-align: center;
+}
+.pilanesberg-hero {
+    background: linear-gradient(180deg, rgba(5,14,21,.66) 0%, rgba(5,14,21,.5) 55%, #fff 100%), url("img/destinations/pilanesberg-frame-1.jpg") center 48% / cover no-repeat;
+}
+.johannesburg-hero {
+    min-height: 700px;
+    padding-bottom: 100px;
+    background: linear-gradient(180deg, rgba(5,14,21,.72) 0%, rgba(5,14,21,.56) 62%, #fff 100%), url("img/destinations/drakensberg.jpg") center 46% / cover no-repeat;
+}
+.private-hero {
+    min-height: 700px;
+    padding-bottom: 100px;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 55%, #fff 100%), url("img/destinations/victoria-falls.jpg") center 48% / cover no-repeat;
+}
+.pilanesberg-hero h1,
+.johannesburg-hero h1,
+.private-hero h1 {
+    margin: 0;
+    color: #00d9f2;
+    font-family: Manrope, sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+}
+.pilanesberg-hero .hero-quote,
+.johannesburg-hero .hero-quote,
+.private-hero .hero-quote {
+    min-width: 185px;
+    min-height: 44px;
+    margin-top: 36px;
+    font-size: 12px;
+}
+.pilanesberg-packages,
+.johannesburg-packages,
+.private-packages {
+    padding: 54px 24px 76px;
+    background: #fff;
+    color: #111820;
+}
+.pilanesberg-packages { padding-top: 34px; }
+.pilanesberg-packages-inner,
+.johannesburg-packages-inner,
+.private-packages-inner {
+    width: min(860px, 100%);
+    margin-inline: auto;
+}
+.pilanesberg-packages-inner { width: min(780px, 100%); }
+.pilanesberg-packages h2,
+.johannesburg-packages h2,
+.private-packages h2 {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    margin: 0 auto 14px;
+    font-family: Manrope, sans-serif;
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+}
+.pilanesberg-packages h2::before,
+.pilanesberg-packages h2::after,
+.johannesburg-packages h2::before,
+.johannesburg-packages h2::after,
+.private-packages h2::before,
+.private-packages h2::after {
+    height: 1px;
+    background: #27bcb7;
+    content: "";
+}
+.pilanesberg-intro,
+.johannesburg-intro,
+.private-intro {
+    max-width: 840px;
+    margin: 0 auto 38px;
+    color: #17202a;
+    font-size: 13px;
+    line-height: 1.85;
+    text-align: center;
+}
+.pilanesberg-tour-grid,
+.johannesburg-tour-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+    margin-top: 34px;
+}
+.private-tour-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: min(560px, 100%);
+    margin-inline: auto;
+}
+.pilanesberg-tour-card,
+.johannesburg-tour-card,
+.private-tour-card {
+    min-width: 0;
+    color: #30343a;
+}
+.pilanesberg-tour-image {
+    overflow: hidden;
+    aspect-ratio: 1.5;
+    background: #e8ecef;
+}
+.pilanesberg-tour-image img,
+.johannesburg-tour-card img,
+.private-tour-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.48;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .5s ease;
+}
+.pilanesberg-tour-image img { height: 100%; max-width: none; }
+.pilanesberg-tour-card:hover .pilanesberg-tour-image img,
+.johannesburg-tour-card:hover img,
+.private-tour-card:hover img { transform: scale(1.04); }
+.pilanesberg-tour-card h3,
+.johannesburg-tour-card h3,
+.private-tour-card h3 {
+    margin: 8px 7px 6px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.48;
+}
+.pilanesberg-tour-card p,
+.johannesburg-tour-card p,
+.private-tour-card p {
+    margin: 6px 7px 0;
+    color: #707070;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.johannesburg-rates-note {
+    margin: 28px 7px 0;
+    color: #707070;
+    font-size: 12px;
+    line-height: 1.6;
+}
+@media (max-width: 760px) {
+    .pilanesberg-hero { min-height: 440px; padding-bottom: 72px; }
+    .johannesburg-hero,
+    .private-hero { min-height: 490px; padding-bottom: 75px; }
+    .pilanesberg-tour-grid,
+    .johannesburg-tour-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+}
+@media (max-width: 480px) {
+    .pilanesberg-packages,
+    .johannesburg-packages,
+    .private-packages { padding-inline: 18px; }
+    .pilanesberg-packages h2,
+    .johannesburg-packages h2,
+    .private-packages h2 { grid-template-columns: 1fr; font-size: 19px; }
+    .pilanesberg-packages h2::before,
+    .pilanesberg-packages h2::after,
+    .johannesburg-packages h2::before,
+    .johannesburg-packages h2::after,
+    .private-packages h2::before,
+    .private-packages h2::after { display: none; }
+    .pilanesberg-tour-grid,
+    .johannesburg-tour-grid,
+    .private-tour-grid { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 22px; }
+}
+
+/* Make the light themed package pages switch fully to the dark palette. */
+:root:not([data-theme="light"]) .pilanesberg-page main,
+:root:not([data-theme="light"]) .johannesburg-page main,
+:root:not([data-theme="light"]) .private-page main,
+:root:not([data-theme="light"]) .pilanesberg-packages,
+:root:not([data-theme="light"]) .johannesburg-packages,
+:root:not([data-theme="light"]) .private-packages { background: var(--page); color: var(--text); }
+:root:not([data-theme="light"]) .pilanesberg-hero,
+:root:not([data-theme="light"]) .johannesburg-hero,
+:root:not([data-theme="light"]) .private-hero {
+    background-image: linear-gradient(180deg, rgba(5,14,21,.66) 0%, rgba(5,14,21,.5) 55%, var(--page) 100%), var(--detail-hero-image);
+}
+:root:not([data-theme="light"]) .pilanesberg-hero { --detail-hero-image: url("img/destinations/pilanesberg-frame-1.jpg"); }
+:root:not([data-theme="light"]) .johannesburg-hero { --detail-hero-image: url("img/destinations/drakensberg.jpg"); }
+:root:not([data-theme="light"]) .private-hero { --detail-hero-image: url("img/destinations/victoria-falls.jpg"); }
+:root:not([data-theme="light"]) .pilanesberg-packages h2,
+:root:not([data-theme="light"]) .johannesburg-packages h2,
+:root:not([data-theme="light"]) .private-packages h2,
+:root:not([data-theme="light"]) .pilanesberg-tour-card,
+:root:not([data-theme="light"]) .johannesburg-tour-card,
+:root:not([data-theme="light"]) .private-tour-card { color: var(--text); }
+:root:not([data-theme="light"]) .pilanesberg-intro,
+:root:not([data-theme="light"]) .johannesburg-intro,
+:root:not([data-theme="light"]) .private-intro,
+:root:not([data-theme="light"]) .pilanesberg-tour-card p,
+:root:not([data-theme="light"]) .johannesburg-tour-card p,
+:root:not([data-theme="light"]) .private-tour-card p,
+:root:not([data-theme="light"]) .johannesburg-rates-note { color: var(--muted); }
+
+/* Swipeable destination packages on narrow screens. */
+.destination-carousel-controls { display: none; }
+.destination-carousel-status {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (max-width: 1000px) {
+    .destination-grid { gap: 14px; }
+}
+@media (max-width: 520px) {
+    .destination-carousel { width: 100%; min-width: 0; overflow: hidden; }
+    .destination-carousel .destination-grid {
+        display: flex; grid-template-columns: none; gap: 14px; width: 100%; min-width: 0;
+        overflow-x: auto; overflow-y: hidden; padding: 2px 3px 8px;
+        scroll-behavior: smooth; scroll-snap-type: x mandatory; scroll-padding-inline: 3px;
+        overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .destination-carousel .destination-grid::-webkit-scrollbar { display: none; }
+    .destination-carousel .destination-card { flex: 0 0 88%; max-width: 420px; scroll-snap-align: start; scroll-snap-stop: always; }
+    .destination-carousel-controls {
+        display: grid; grid-template-columns: 40px 1fr 40px; align-items: center;
+        gap: 12px; margin-top: 8px;
+    }
+    .destination-carousel-arrow {
+        width: 36px; height: 36px; display: grid; place-items: center;
+        border: 1px solid var(--line); border-radius: 50%; background: var(--panel);
+        color: var(--text); cursor: pointer; transition: border-color .2s ease, color .2s ease, opacity .2s ease;
+    }
+    .destination-carousel-arrow:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+    .destination-carousel-arrow:disabled { cursor: default; opacity: .38; }
+    .destination-carousel-dots { display: flex; align-items: center; justify-content: center; gap: 9px; }
+    .destination-carousel-dot {
+        width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px;
+        background: var(--muted); cursor: pointer; opacity: .48;
+        transition: width .2s ease, opacity .2s ease, background-color .2s ease;
+    }
+    .destination-carousel-dot[aria-current="true"] { width: 22px; background: var(--orange); opacity: 1; }
+}
+
