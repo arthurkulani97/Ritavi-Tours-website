@@ -389,6 +389,15 @@ img {
     line-height: 1.8;
 }
 
+.quote-email-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--orange);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .quote-form {
     width: min(100%, 475px);
     min-height: 590px;
