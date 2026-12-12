@@ -17,18 +17,29 @@ const maxRateLimitAddresses = 10000;
 const allowedDestinations = new Set([
     "Johannesburg & Soweto",
     "Pilanesberg",
-    "Cape Town",
-    "Kruger National Park",
-    "Victoria Falls",
+    "Private Tour",
     "Other"
 ]);
 const allowedTourPackages = new Set([
-    "Johannesburg & Soweto Tour",
-    "Pilanesberg Safari",
-    "Private Tour",
-    "Cape Town Tour",
-    "Kruger National Park Safari",
-    "Victoria Falls Tour",
+    "Full Day Soweto Apartheid Museum And Lunch",
+    "Soweto Half Day Tour",
+    "Ultimate Johannesburg Tour",
+    "Lion Park Half Day Tour",
+    "Lesedi Cultural Village Tour",
+    "Cradle Of Humankind And Sterkfontein Caves Tour",
+    "Pretoria Half Day Tour",
+    "Pretoria And Lion Park Tour",
+    "Elephant And Monkey Sanctuaries Half Day Tour",
+    "Pretoria Diamond Mine Tour",
+    "Johannesburg City Tour",
+    "Apartheid Museum Tour",
+    "Soweto And Lunch Tour",
+    "Ann Van Dyk Cheetah Centre Tour",
+    "Ultimate Pilanesburg Day Tour",
+    "2 Day 4-Star Pilanesburg Safari Tour",
+    "3 Day 4-Star Pilanesburg Safari Tour",
+    "1-3 pax (Excludes Entrance Fees)",
+    "1-12 pax (Excludes Entrance Fees)",
     "Other / Custom Package"
 ]);
 const quoteRequests = new Map();
