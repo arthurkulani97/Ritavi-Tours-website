@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta name="theme-color" content="#090c10">
+     <meta name="description" content="Request a personalised travel quotation from Ritavi Tours and Travel.">
+     <title>Request a Quote | Ritavi Tours &amp; Travel</title>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+     <link rel="stylesheet" href="style.css">
+</head>
+<body class="quote-page">
+     <header class="site-header" id="home">
+          <div class="header-inner">
+               <a class="brand" href="index.html#home" aria-label="Ritavi Tours and Travel home">
+                    <span class="brand-mark"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
+                    <span class="brand-copy"><strong>RITAVI</strong><small>TOURS &amp; TRAVEL</small></span>
+               </a>
+               <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+               <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+                    <button class="menu-close" type="button" aria-label="Close navigation menu"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    <a href="index.html#home">Home</a>
+                    <a href="index.html#about">About</a>
+                    <a href="index.html#destinations">Packages</a>
+                    <a href="index.html#contact">Contact</a>
+               </nav>
+               <div class="header-actions">
+                    <button class="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode"><i class="fa-solid fa-sun" aria-hidden="true"></i><span class="theme-toggle-label">Light</span></button>
+                    <a class="call-button" href="tel:+27737079242"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call us</span></a>
+               </div>
+          </div>
+     </header>
+
+     <main>
+          <section class="quote-section" aria-labelledby="quote-title">
+               <a class="quote-back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+               <div class="quote-heading">
+                    <h1 id="quote-title">Request a Quote</h1>
+                    <p>Tell us about your ideal journey and our team will prepare a personalised quotation.</p>
+                    <a class="quote-email-link" href="mailto:ritavitours@outlook.com">ritavitours@outlook.com</a>
+               </div>
+
+               <form class="quote-form" id="quote-request-form">
+                    <h2>Travel details</h2>
+                    <div class="quote-fields">
+                         <label>Full name
+                              <input type="text" name="name" autocomplete="name" minlength="2" maxlength="100" required>
+                         </label>
+                         <label>Email address
+                              <input type="email" name="email" autocomplete="email" maxlength="254" required>
+                         </label>
+                         <label>Contact number
+                              <input type="tel" name="phone" autocomplete="tel" maxlength="30" required>
+                         </label>
+                         <label>Preferred travel date
+                              <input type="date" name="travelDate" required>
+                         </label>
+                         <label>Destination
+                              <select name="destination" required>
+                                   <option value="">Select a destination</option>
+                                   <option>Johannesburg &amp; Soweto</option>
+                                   <option>Pilanesberg</option>
+                                   <option>Cape Town</option>
+                                   <option>Kruger National Park</option>
+                                   <option>Victoria Falls</option>
+                                   <option>Other</option>
+                              </select>
+                         </label>
+                         <label>Tour package
+                              <select name="tourPackage" required>
+                                   <option value="">Select a package</option>
+                                   <option>Johannesburg &amp; Soweto Tour</option>
+                                   <option>Pilanesberg Safari</option>
+                                   <option>Private Tour</option>
+                                   <option>Cape Town Tour</option>
+                                   <option>Kruger National Park Safari</option>
+                                   <option>Victoria Falls Tour</option>
+                                   <option>Other / Custom Package</option>
+                              </select>
+                         </label>
+                         <label>Number of travellers
+                              <input type="number" name="travellers" inputmode="numeric" min="1" max="100" step="1" required>
+                         </label>
+                         <label class="full-field">Additional requirements
+                              <textarea name="requirements" maxlength="3000" placeholder="Tell us about your interests, pickup location, accommodation, or any special requests"></textarea>
+                         </label>
+                         <div class="quote-honeypot" aria-hidden="true">
+                              <label>Leave this field empty
+                                   <input type="text" name="website" tabindex="-1" autocomplete="off">
+                              </label>
+                         </div>
+                    </div>
+                    <button class="quote-submit" type="submit">Send request</button>
+                    <p class="quote-status" id="quote-status" role="status" aria-live="polite"></p>
+               </form>
+          </section>
+     </main>
+
+     <footer class="site-footer" id="contact">
+          <div class="footer-main section-wrap">
+               <div class="footer-brand">
+                    <a class="brand" href="index.html#home" aria-label="Ritavi Tours and Travel home"><span class="brand-mark"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><span class="brand-copy"><strong>RITAVI</strong><small>TOURS &amp; TRAVEL</small></span></a>
+                    <p>Thoughtful South African travel experiences, from city stories and safaris to private journeys made just for you.</p>
+                    <a class="footer-phone" href="tel:+27737079242"><i class="fa-solid fa-phone" aria-hidden="true"></i> +27 73 707 9242</a>
+                    <a class="footer-email" href="mailto:ritavitours@outlook.com?subject=Tour%20enquiry" aria-label="Email Ritavi Tours">ritavitours@outlook.com</a>
+                    <a class="whatsapp-link" href="https://wa.me/27737079242" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
+               </div>
+               <div class="footer-column"><h3>Explore</h3><a href="index.html#about">About us</a><a href="index.html#destinations">Destinations</a><a href="index.html#destinations">Tour packages</a><a href="index.html#contact">Plan your trip</a></div>
+               <div class="footer-column"><h3>Popular tours</h3><a href="pilanesberg-safaris.html">Pilanesberg safaris</a><a href="johannesburg-soweto-tours.html">Johannesburg &amp; Soweto</a><a href="private-tours.html">Private tours</a></div>
+               <div class="footer-column"><h3>Visit us</h3><p>61 Camel Thorn<br>Fleurhof Views 1709</p><a href="https://maps.google.com/?q=61+Camel+Thorn+Fleurhof+Views+1709" target="_blank" rel="noopener noreferrer">View on map <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+          </div>
+          <div class="footer-bottom section-wrap"><span>© 2026 Ritavi Tours and Travel (Pty) Ltd</span><a href="#home">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div>
+     </footer>
+
+     <a class="floating-whatsapp" href="https://wa.me/27737079242" target="_blank" rel="noopener noreferrer" aria-label="Chat with Ritavi Tours on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="whatsapp-dot" aria-hidden="true"></span></a>
+     <script src="theme.js"></script>
+     <script src="sctipt.js"></script>
+     <script src="quote.js"></script>
+</body>
+</html>
